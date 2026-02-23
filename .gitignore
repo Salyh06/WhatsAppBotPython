@@ -1,0 +1,21 @@
+# Virtual Environment
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# OS files
+.DS_Store
+
+# IDE / Editor settings
+.vscode/
+.idea/
+*.code-workspace
+
+# Chrome profile (Selenium tarafından oluşturulan)
+BotProfile/
+
+# Environment variables
+.env
