@@ -1,12 +1,13 @@
 # WhatsApp Bot Python 🤖
 
-A Python-based WhatsApp Web automation bot that sends personalized messages to multiple contacts using Selenium WebDriver. The bot reads contact information from a CSV file and simulates human-like typing to reduce the risk of detection and bans.
+A Python-based WhatsApp Web automation bot that sends personalized messages to multiple contacts using Selenium WebDriver. The bot reads contact information from a CSV file and supports sending messages **by contact name** (search-based) or **by phone number** (direct URL). It simulates human-like typing to reduce the risk of detection and bans.
 
 ---
 
 ## ✨ Features
 
 - **Automated Messaging** — Send messages to multiple contacts from a CSV file automatically.
+- **Send by Name or Phone** — Search for contacts by name, or send directly to a phone number (even if not saved in contacts).
 - **Human-Like Typing** — Simulates realistic keystroke delays to avoid spam detection.
 - **Persistent Login** — Stores the Chrome browser profile locally (`BotProfile/`) so you only need to scan the QR code once.
 - **Anti-Ban Measures** — Random delays between messages (5–12 seconds) and between interactions to mimic human behavior.
@@ -50,12 +51,19 @@ pip install -r requirements.txt
 Edit `kisiler.csv` with your contacts and messages:
 
 ```csv
-Name,Message
-John,Hello John! How are you?
-Jane,Hi Jane, just checking in!
+Name,Phone,Message
+John,,Hello John! How are you?
+,905551234567,Hi there from a number!
+Jane,905559876543,Hi Jane, just checking in!
 ```
 
-> **Note:** The `Name` column should match the contact name **exactly** as it appears in your WhatsApp contacts.
+| Scenario | Behavior |
+|---|---|
+| Only `Name` filled | Searches by name in WhatsApp search bar |
+| Only `Phone` filled | Navigates directly via `web.whatsapp.com/send?phone=...` |
+| Both filled | Uses phone number (more reliable) |
+
+> **Note:** Phone numbers should include the country code without `+` (e.g., `905551234567` for Turkey). The `Name` column should match the contact name **exactly** as it appears in your WhatsApp contacts.
 
 ### 5. Run the Bot
 
@@ -72,7 +80,7 @@ On the **first run**, a Chrome browser window will open with WhatsApp Web. Scan 
 ```
 WhatsAppBotPython/
 ├── main.py              # Main bot script
-├── kisiler.csv          # Contact list (Name, Message)
+├── kisiler.csv          # Contact list (Name, Phone, Message)
 ├── requirements.txt     # Python dependencies
 ├── BotProfile/          # Chrome user profile (auto-generated)
 ├── .gitignore           # Git ignore rules
@@ -84,12 +92,12 @@ WhatsAppBotPython/
 
 ## ⚙️ How It Works
 
-1. **Read Contacts** — The bot reads contact names and messages from `kisiler.csv` using Pandas.
+1. **Read Contacts** — The bot reads contact names, phone numbers, and messages from `kisiler.csv` using Pandas.
 2. **Launch Browser** — A Chrome instance opens with a persistent profile for session management.
 3. **Open WhatsApp Web** — Navigates to `web.whatsapp.com` and waits for the page to load.
-4. **Search & Send** — For each contact:
-   - Searches for the contact name in the search bar
-   - Selects the first matching result
+4. **Route & Send** — For each contact:
+   - **If phone number is provided:** Navigates directly to `web.whatsapp.com/send?phone=NUMBER`
+   - **If only name is provided:** Searches for the contact name in the search bar and selects the first match
    - Types the message with randomized keystroke delays
    - Sends the message and waits a random interval before the next one
 
